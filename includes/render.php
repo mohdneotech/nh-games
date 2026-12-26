@@ -19,6 +19,8 @@ add_action('wp_enqueue_scripts', function () {
 }, 99);
 
 /* ---------- Bits ---------- */
+/** Backup image if the cover fails to load. The URL stays in a data attribute, so it is never parsed as JavaScript. */
+function nhg_fallback_attr($url) { return $url ? ' data-nhg-alt="' . esc_url($url) . '" onerror="this.onerror=null;this.src=this.dataset.nhgAlt"' : ''; }
 function nhg_stars($n) { $n = (int) $n; if (!$n) return ''; return '<span class="nhg-stars" title="' . esc_attr(sprintf(__('My rating %d/5', 'nh-games'), $n)) . '">' . str_repeat('<i class="fa-solid fa-star"></i>', $n) . str_repeat('<i class="fa-regular fa-star"></i>', 5 - $n) . '</span>'; }
 function nhg_badge($now) {
     if (!$now) return '';
@@ -43,7 +45,7 @@ function nhg_card($p, $size = 'md', $live = '') {
     $line = implode(' · ', array_filter([$m('device'), nhg_hours($m('minutes'))]));
     ob_start(); ?>
     <a class="nhg-card nhg-<?php echo $size; ?>" href="<?php echo esc_url(get_permalink($p)); ?>" data-p="<?php echo esc_attr($m('platform')); ?>" data-last="<?php echo (int) $m('last'); ?>" data-min="<?php echo (int) $m('minutes'); ?>" data-pct="<?php echo $pct === '' ? -1 : (int) $pct; ?>" data-t="<?php echo esc_attr(strtolower($p->post_title)); ?>">
-      <span class="nhg-poster"><?php if ($cover): ?><img loading="lazy" src="<?php echo esc_url($cover); ?>" alt="<?php echo esc_attr($p->post_title); ?>"<?php if ($alt) echo ' onerror="this.onerror=null;this.src=\'' . esc_url($alt) . '\'"'; ?>><?php else: ?><i class="fa-solid fa-gamepad"></i><?php endif; ?><?php if ($size === 'md') echo nhg_badge($now); ?></span>
+      <span class="nhg-poster"><?php if ($cover): ?><img loading="lazy" src="<?php echo esc_url($cover); ?>" alt="<?php echo esc_attr($p->post_title); ?>"<?php echo nhg_fallback_attr($alt); ?>><?php else: ?><i class="fa-solid fa-gamepad"></i><?php endif; ?><?php if ($size === 'md') echo nhg_badge($now); ?></span>
       <span class="nhg-meta">
         <span class="nhg-t"><?php echo esc_html($p->post_title); ?></span>
         <?php if ($size === 'sm' && $now) echo nhg_badge($now); ?>
@@ -191,7 +193,7 @@ add_filter('the_content', function ($c) {
     $bg = $m('hero') ?: $m('cover');
     $cover = $m('cover') ?: (has_post_thumbnail($p) ? get_the_post_thumbnail_url($p, 'large') : '');
     $o = '<div class="nhg-scope nhg-hero"' . ($bg ? ' style="--bg:url(' . esc_url($bg) . ')"' : '') . '><div class="nhg-hero-in">';
-    if ($cover) $o .= '<img class="nhg-hero-img" src="' . esc_url($cover) . '" alt=""' . ($m('cover_alt') ? ' onerror="this.onerror=null;this.src=\'' . esc_url($m('cover_alt')) . '\'"' : '') . '>';
+    if ($cover) $o .= '<img class="nhg-hero-img" src="' . esc_url($cover) . '" alt=""' . nhg_fallback_attr($m('cover_alt')) . '>';
     $o .= '<div class="nhg-hero-body">' . nhg_badge(nhg_is_now($p, nhg_steam_live())) . nhg_stars($m('rating')) . ($p->post_excerpt ? '<p class="nhg-blurb">' . esc_html($p->post_excerpt) . '</p>' : '');
     if ((int) $m('ach_total')) $o .= '<span class="nhg-bar lg"><span style="width:' . (int) $m('pct') . '%"></span></span>';
     if ($trophies) $o .= '<p class="nhg-trs">' . $trophies . '</p>';

@@ -4,7 +4,7 @@ Tags: steam, playstation, games, gaming, widget
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,11 @@ The PSN login lasts about two months. Paste a fresh NPSSO in Settings â†’ N
 Set it to Draft under Games. Syncing never republishes it.
 
 == Changelog ==
+
+= 1.0.2 =
+* Security: backup cover image URLs are no longer placed inside inline JavaScript.
+* Security: PlayStation login errors are escaped on the settings page.
+* Fix: stricter input clean-up when saving a game's details.
 
 = 1.0.1 =
 * Fix: theme link underlines leaking into cards.
