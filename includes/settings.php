@@ -43,7 +43,7 @@ function nhg_sanitize($in) {
     if ($out['psn_on'] && preg_match('/[A-Za-z0-9]{64}/', $in['npsso'] ?? '', $m)) {
         $r = nhg_psn_login($m[0]);
         if ($r === true) add_settings_error('nhg_settings', 'psn', __('PlayStation connected. The NPSSO was used once and discarded.', 'nh-games'), 'success');
-        else add_settings_error('nhg_settings', 'psn', 'PlayStation: ' . $r);
+        else add_settings_error('nhg_settings', 'psn', esc_html('PlayStation: ' . $r));
     }
     if (!$out['steam_on']) delete_option('nhg_steam_error');
     if (!$out['psn_on']) delete_option('nhg_psn_error');
