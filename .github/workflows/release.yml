@@ -1,0 +1,44 @@
+name: Release
+
+# Push a tag like v1.0.2 → builds nh-games.zip (folder named nh-games, forward-slash paths)
+# and attaches it to a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check versions match tag
+        run: |
+          SLUG="${GITHUB_REPOSITORY#*/}"
+          TAG="${GITHUB_REF_NAME#v}"
+          HDR=$(grep -m1 -E '^\s*\*\s*Version:' "$SLUG.php" | awk '{print $NF}')
+          VER=$(sed -nE "s/^define\('NHG_VER', *'([^']+)'\).*/\1/p" "$SLUG.php")
+          STABLE=$(sed -nE 's/^Stable tag: *([^ ]+) *$/\1/p' readme.txt)
+          echo "slug=$SLUG tag=$TAG header=$HDR NHG_VER=$VER stable=$STABLE"
+          for v in "$HDR" "$VER" "$STABLE"; do
+            [ "$TAG" = "$v" ] || { echo "::error::Tag v$TAG does not match header '$HDR', NHG_VER '$VER' and Stable tag '$STABLE'"; exit 1; }
+          done
+          echo "SLUG=$SLUG" >> "$GITHUB_ENV"
+
+      - name: PHP lint
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Build zip
+        run: |
+          mkdir -p "build/$SLUG"
+          rsync -a --exclude-from=.distignore ./ "build/$SLUG/"
+          (cd build && zip -rq "$SLUG.zip" "$SLUG")
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: build/${{ env.SLUG }}.zip
+          generate_release_notes: true
