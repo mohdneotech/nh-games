@@ -44,12 +44,12 @@ function nhg_card($p, $size = 'md', $live = '') {
     $plat = (int) (($m('tro') ?: [])['platinum'] ?? 0);
     $line = implode(' · ', array_filter([$m('device'), nhg_hours($m('minutes'))]));
     ob_start(); ?>
-    <a class="nhg-card nhg-<?php echo $size; ?>" href="<?php echo esc_url(get_permalink($p)); ?>" data-p="<?php echo esc_attr($m('platform')); ?>" data-last="<?php echo (int) $m('last'); ?>" data-min="<?php echo (int) $m('minutes'); ?>" data-pct="<?php echo $pct === '' ? -1 : (int) $pct; ?>" data-t="<?php echo esc_attr(strtolower($p->post_title)); ?>">
+    <a class="nhg-card nhg-<?php echo esc_attr($size); ?>" href="<?php echo esc_url(get_permalink($p)); ?>" data-p="<?php echo esc_attr($m('platform')); ?>" data-last="<?php echo (int) $m('last'); ?>" data-min="<?php echo (int) $m('minutes'); ?>" data-pct="<?php echo $pct === '' ? -1 : (int) $pct; ?>" data-t="<?php echo esc_attr(strtolower($p->post_title)); ?>">
       <span class="nhg-poster"><?php if ($cover): ?><img loading="lazy" src="<?php echo esc_url($cover); ?>" alt="<?php echo esc_attr($p->post_title); ?>"<?php echo nhg_fallback_attr($alt); ?>><?php else: ?><i class="fa-solid fa-gamepad"></i><?php endif; ?><?php if ($size === 'md') echo nhg_badge($now); ?></span>
       <span class="nhg-meta">
         <span class="nhg-t"><?php echo esc_html($p->post_title); ?></span>
         <?php if ($size === 'sm' && $now) echo nhg_badge($now); ?>
-        <span class="nhg-s"><i class="<?php echo $ic; ?>"></i> <?php echo esc_html($line); ?></span>
+        <span class="nhg-s"><i class="<?php echo esc_attr($ic); ?>"></i> <?php echo esc_html($line); ?></span>
         <?php if ($m('last')): ?><span class="nhg-s"><i class="fa-regular fa-clock"></i> <?php echo esc_html(nhg_ago($m('last'))); ?></span><?php endif; ?>
         <?php if ($pct !== '' && (int) $m('ach_total')): ?>
           <span class="nhg-bar" title="<?php echo (int) $m('ach_got') . ' / ' . (int) $m('ach_total'); ?>"><span style="width:<?php echo (int) $pct; ?>%"></span></span>
